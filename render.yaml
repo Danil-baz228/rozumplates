@@ -1,31 +1,33 @@
-services:
-  - type: worker
-    name: hsc-telegram-bot
-    runtime: python
-    plan: starter
-    buildCommand: pip install -r requirements.txt
-    startCommand: python -m bot.main
-    envVars:
-      - key: PYTHON_VERSION
-        value: 3.12.5
-      - key: BOT_TOKEN
-        sync: false
-      - key: DATABASE_PATH
-        value: /opt/render/project/src/data/bot.sqlite3
-      - key: HUNT_INTERVAL_SECONDS
-        value: 3600
-      - key: HSC_TIMEOUT_SECONDS
-        value: 35
-      - key: PACK_MAX_COMBINATIONS
-        value: 40
-      - key: PACK_DELAY_SECONDS
-        value: 0.8
-      - key: LISTING_PRICE_STARS
-        value: 20
-      - key: LISTING_FREE_ADMIN_USERNAMES
-        value: danilbaz
-    disk:
-      name: bot-data
-      mountPath: /opt/render/project/src/data
-      sizeGB: 1
-
+projects:
+  - name: My project
+    environments:
+      - name: Production
+        services:
+          - type: worker
+            name: hsc-telegram-bot
+            runtime: python
+            buildCommand: pip install -r requirements.txt
+            startCommand: python -m bot.main
+            envVars:
+              - key: PYTHON_VERSION
+                value: 3.12.5
+              - key: BOT_TOKEN
+                sync: false
+              - key: DATABASE_PATH
+                value: /opt/render/project/src/data/bot.sqlite3
+              - key: HUNT_INTERVAL_SECONDS
+                value: 3600
+              - key: HSC_TIMEOUT_SECONDS
+                value: 35
+              - key: PACK_MAX_COMBINATIONS
+                value: 40
+              - key: PACK_DELAY_SECONDS
+                value: 0.8
+              - key: LISTING_PRICE_STARS
+                value: 20
+              - key: LISTING_FREE_ADMIN_USERNAMES
+                value: danilbaz
+            disk:
+              name: bot-data
+              mountPath: /opt/render/project/src/data
+              sizeGB: 1
