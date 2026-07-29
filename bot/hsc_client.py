@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from bs4 import BeautifulSoup
-from curl_cffi.requests import AsyncSession
+from curl_cffi.requests import AsyncSession, RequestsError
 
 from bot.hsc_data import tsc_value_for_hsc
 
@@ -57,21 +57,28 @@ class HscClient:
             ),
         }
 
-        async with AsyncSession(impersonate="chrome120", timeout=self.timeout_seconds, proxy=self.proxy_url) as session:
-            page = await session.get(HSC_URL, headers=headers)
-            self._raise_for_bad_response(page.status_code, page.text)
-            csrf = self._extract_csrf(page.text)
+        try:
+            async with AsyncSession(impersonate="chrome120", timeout=self.timeout_seconds, proxy=self.proxy_url) as session:
+                page = await session.get(HSC_URL, headers=headers)
+                self._raise_for_bad_response(page.status_code, page.text)
+                csrf = self._extract_csrf(page.text)
 
-            payload = {
-                "region": region_id,
-                "tsc": tsc_value_for_hsc(tsc_code),
-                "type_venichle": vehicle_type,
-                "number": number,
-                "csrfmiddlewaretoken": csrf,
-            }
-            post_headers = {**headers, "Origin": "https://opendata.hsc.gov.ua"}
-            response = await session.post(HSC_URL, data=payload, headers=post_headers)
-            self._raise_for_bad_response(response.status_code, response.text)
+                payload = {
+                    "region": region_id,
+                    "tsc": tsc_value_for_hsc(tsc_code),
+                    "type_venichle": vehicle_type,
+                    "number": number,
+                    "csrfmiddlewaretoken": csrf,
+                }
+                post_headers = {**headers, "Origin": "https://opendata.hsc.gov.ua"}
+                response = await session.post(HSC_URL, data=payload, headers=post_headers)
+                self._raise_for_bad_response(response.status_code, response.text)
+        except RequestsError as exc:
+            if self.proxy_url:
+                raise HscClientError(
+                    "Не вдалося підключитися до HSC через HSC_PROXY_URL. Перевір адресу проксі або прибери HSC_PROXY_URL у Render Environment."
+                ) from exc
+            raise HscClientError("Не вдалося підключитися до HSC. Сервер або мережа тимчасово недоступні.") from exc
 
         stamp, records = self._parse_result(response.text)
         return SearchResult(

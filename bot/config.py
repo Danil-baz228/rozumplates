@@ -20,6 +20,13 @@ class Config:
     listing_free_admin_usernames: tuple[str, ...] = ("danilbaz",)
 
 
+def _optional_env(name: str) -> str | None:
+    value = os.getenv(name, "").strip()
+    if not value or value in {"http://user:pass@host:port", "socks5://user:pass@host:port"}:
+        return None
+    return value
+
+
 def load_config() -> Config:
     load_dotenv()
 
@@ -32,11 +39,11 @@ def load_config() -> Config:
         database_path=os.getenv("DATABASE_PATH", "data/bot.sqlite3"),
         hunt_interval_seconds=int(os.getenv("HUNT_INTERVAL_SECONDS", "3600")),
         hsc_timeout_seconds=int(os.getenv("HSC_TIMEOUT_SECONDS", "35")),
-        hsc_proxy_url=os.getenv("HSC_PROXY_URL", "").strip() or None,
+        hsc_proxy_url=_optional_env("HSC_PROXY_URL"),
         pack_max_combinations=int(os.getenv("PACK_MAX_COMBINATIONS", "40")),
         pack_delay_seconds=float(os.getenv("PACK_DELAY_SECONDS", "0.8")),
         listing_price_stars=int(os.getenv("LISTING_PRICE_STARS", "20")),
-        listing_channel_id=os.getenv("LISTING_CHANNEL_ID", "").strip() or None,
+        listing_channel_id=_optional_env("LISTING_CHANNEL_ID"),
         listing_free_admin_usernames=tuple(
             username.strip().lstrip("@").lower()
             for username in os.getenv("LISTING_FREE_ADMIN_USERNAMES", "danilbaz").split(",")
