@@ -40,8 +40,9 @@ class HscClientError(RuntimeError):
 
 
 class HscClient:
-    def __init__(self, timeout_seconds: int = 35) -> None:
+    def __init__(self, timeout_seconds: int = 35, proxy_url: str | None = None) -> None:
         self.timeout_seconds = timeout_seconds
+        self.proxy_url = proxy_url
 
     async def search(self, *, region_id: str, tsc_code: str, vehicle_type: str, number: str) -> SearchResult:
         headers = {
@@ -56,7 +57,7 @@ class HscClient:
             ),
         }
 
-        async with AsyncSession(impersonate="chrome120", timeout=self.timeout_seconds) as session:
+        async with AsyncSession(impersonate="chrome120", timeout=self.timeout_seconds, proxy=self.proxy_url) as session:
             page = await session.get(HSC_URL, headers=headers)
             self._raise_for_bad_response(page.status_code, page.text)
             csrf = self._extract_csrf(page.text)

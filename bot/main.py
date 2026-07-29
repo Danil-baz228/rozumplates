@@ -24,7 +24,7 @@ async def main() -> None:
     storage = Storage(config.database_path)
     await storage.init()
 
-    hsc_client = HscClient(timeout_seconds=config.hsc_timeout_seconds)
+    hsc_client = HscClient(timeout_seconds=config.hsc_timeout_seconds, proxy_url=config.hsc_proxy_url)
     bot = Bot(
         token=config.bot_token,
         default=DefaultBotProperties(parse_mode=ParseMode.HTML),
